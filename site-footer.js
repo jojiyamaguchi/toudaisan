@@ -97,15 +97,24 @@
         url: 'https://note.com/toudaisan'
       },
       {
-        label: 'game',
-        url: 'https://jojiyamaguchi.github.io/JSRobotBattle/'
+        label: 'Game',
+        url: '/game/',
+        sameTab: true
       }
     ].forEach(function (item) {
       var link = document.createElement('a');
       link.className = 'site-footer__link';
       link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
+      if (!item.sameTab) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      } else {
+        var syncGameLanguage = function () {
+          link.href = document.documentElement.lang.toLowerCase().split('-')[0] === 'en' ? '/game/?lang=en' : '/game/';
+        };
+        syncGameLanguage();
+        new MutationObserver(syncGameLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      }
       link.textContent = item.label;
       navigation.appendChild(link);
     });

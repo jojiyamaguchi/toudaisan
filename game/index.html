@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game | 灯台さんと魔法の本</title>
+<meta name="description" content="灯台さんと魔法の本のゲーム。背の国散策とロボットバトル。">
+<link rel="canonical" href="https://www.toudaisan.com/game/">
+<link rel="icon" href="/images/toudaisan_concept1.png">
+<style>
+:root {color-scheme: dark;font-family: system-ui,sans-serif;background:#20130e;color:#f4efe6}
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(ellipse at 55% -12%,#533625 0,transparent 64%),#20130e}
+main {width:min(100% - 2.5rem, 37rem);margin:auto;padding:clamp(2rem,8vh,5rem) 0 3rem}
+a {color:#f6d27a;text-underline-offset:.25em}
+a:focus-visible {outline:3px solid #f6d27a;outline-offset:5px}
+.home {display:inline-flex;align-items:center;min-height:44px}
+h1 {margin:1.1rem 0 1.5rem;font-size:clamp(2.5rem,9vw,4rem);line-height:1.1}
+ul {list-style:none;padding:0;margin:0;display:grid;gap:1rem}
+.card {display:block;border:1px solid #806549;border-radius:1rem;background:#2e2019;padding:1.25rem 1.4rem;text-decoration:none}
+.card:hover {background:#3a2a20;border-color:#f6d27a}
+.card strong {display:block;font-size:1.35rem;margin-bottom:.4rem}
+.card span {color:#f4efe6;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<a class="home" id="home" href="/">灯台さんと魔法の本</a>
+<h1>Game</h1>
+<nav id="games" aria-label="ゲームを選ぶ">
+<ul>
+<li><a class="card" href="https://backlands-plaza-walk.glassydolphin2.chatgpt.site"><strong id="walk">背の国散策</strong><span id="walk-description">灯台さんになって、タイリクガニの背中の町を歩く。</span></a></li>
+<li><a class="card" href="https://jojiyamaguchi.github.io/JSRobotBattle/"><strong id="battle">ロボットバトル</strong><span>プログロボコン</span></a></li>
+</ul>
+</nav>
+</main>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  document.documentElement.lang = 'en';
+  document.title = 'Game | Mr Lighthouse and the Magic Sketchbook';
+  const home = document.getElementById('home');
+  home.href = '/?lang=en';
+  home.textContent = 'Mr Lighthouse and the Magic Sketchbook';
+  document.getElementById('games').setAttribute('aria-label', 'Choose a game');
+  document.getElementById('walk').textContent = 'Explore the Backlands';
+  document.getElementById('walk-description').textContent = 'Play as Mr Lighthouse and explore a town on the back of a giant crab. The game is in Japanese.';
+  document.getElementById('battle').textContent = 'Robot Battle';
+}
+</script>
+</body>
+</html>
