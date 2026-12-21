@@ -39,14 +39,63 @@
     body{
       font-family: ui-serif, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
       color:var(--text);
-      overflow:hidden;
-      background:#000;
+      background:#20130e;
+    }
+
+    .home-hero{
+      position:relative;
+      min-height:max(390px, calc(100vh - 108px));
+      min-height:max(390px, calc(100svh - 108px));
       cursor:pointer;
     }
+    .home-page .site-footer.site-footer--overlay{
+      position:relative;
+      margin-top:0;
+      padding-bottom:max(18px, env(safe-area-inset-bottom));
+      background:#20130e;
+      -webkit-backdrop-filter:none;
+      backdrop-filter:none;
+    }
+    .home-news{
+      color:var(--text);
+      background:linear-gradient(180deg,#281912,#20130e);
+      border-top:1px solid rgba(246,210,122,.22);
+      padding:clamp(24px, 5vw, 48px) clamp(18px, 4vw, 40px);
+    }
+    .home-news__inner{max-width:820px;margin:auto}
+    .home-news h2{
+      margin:0;
+      color:var(--honey-0);
+      font-size:clamp(1.25rem, 3vw, 1.6rem);
+      letter-spacing:.13em;
+    }
+    .home-news__list{list-style:none;margin:12px 0 0;padding:0}
+    .home-news__item{
+      display:grid;
+      grid-template-columns:max-content 1fr;
+      gap:8px clamp(16px, 4vw, 32px);
+      align-items:baseline;
+      padding:16px 0;
+      border-top:1px solid var(--stroke);
+    }
+    .home-news__item:last-child{padding-bottom:0}
+    .home-news time{
+      color:var(--muted);
+      font-family:system-ui,sans-serif;
+      font-size:.9rem;
+      font-variant-numeric:tabular-nums;
+    }
+    .home-news p{margin:0;font-size:clamp(1rem, 2.4vw, 1.12rem);line-height:1.65}
+    .home-news a{color:var(--honey-0);text-underline-offset:.18em}
+    .home-news a:hover{color:var(--honey-2)}
+    .home-news a:focus-visible{outline:2px solid var(--honey-0);outline-offset:3px;border-radius:2px}
+    html[lang="en"] .home-news [lang="ja"],
+    html:not([lang="en"]) .home-news [lang="en"]{display:none}
+    @media(max-width:560px){.home-news__item{grid-template-columns:1fr;gap:5px}}
 
     /* 全面のシーン */
     .scene{
-      position:fixed;
+      position:absolute;
       inset:0;
       display:grid;
       grid-template-rows: 66.666% 33.334%;
@@ -91,7 +140,7 @@
 
     /* UI */
     .ui{
-      position:fixed;
+      position:absolute;
       inset:0;
       display:flex;
       align-items:flex-start;
@@ -549,7 +598,8 @@
   </style>
 </head>
 
-<body>
+<body class="home-page">
+  <div class="home-hero">
   <div class="scene" aria-hidden="true">
     <div class="sky" id="sky">
       <canvas id="skyFX"></canvas>
@@ -603,13 +653,20 @@
       </nav>
     </div>
   </div>
-  <!--
-  <div class="footer">
-    <div class="note" id="footerNote">
-      ここは仮のトップページです。リンク先（#story / #plush）にセクションや別ページを増やしていけます。
-    }
   </div>
-  -->
+  <main class="home-news" id="news" aria-labelledby="news-heading">
+    <div class="home-news__inner">
+      <h2 id="news-heading">NEWS</h2>
+      <ul class="home-news__list">
+        <!-- Keep announcements newest-first for readers without JavaScript. -->
+        <li class="home-news__item">
+          <time datetime="2026-12-21">2026.12.21</time>
+          <p lang="ja"><a href="/game/">Gameメニュー</a>から、「背の国散策」がちょっと遊べるようになりました。</p>
+          <p lang="en">You can now take a short walk through the Backlands from the <a href="/game/?lang=en">Game menu</a>.</p>
+        </li>
+      </ul>
+    </div>
+  </main>
 
   <script>
     // -------------- 便利関数 --------------
@@ -1022,9 +1079,9 @@
         const staircaseDestination = "/staircase/?lang=" + (langKey === "en" ? "en" : "jp") + "&from=top";
         let canEnterStaircase = false;
 
-        // 灯台さんが姿を見せた後、言語ボタンとSNSリンク以外のどこをタップしても階段の世界へ進む
+        // 灯台さんが姿を見せた後、シーン内をタップすると階段の世界へ進む。
         document.addEventListener("click", (event) => {
-          if (event.target.closest(".language-switcher, .site-footer")) return;
+          if (!event.target.closest(".home-hero") || event.target.closest(".language-switcher")) return;
           if (!canEnterStaircase) return;
           event.preventDefault();
           window.location.assign(staircaseDestination);
@@ -1032,6 +1089,12 @@
 
         // HTMLのlang属性を設定
         document.documentElement.lang = langKey;
+
+        const updates = document.querySelector(".home-news__list");
+        const updateDate = item => item.querySelector("time")?.getAttribute("datetime") || "";
+        const entries = Array.from(updates.children);
+        entries.sort((a, b) => updateDate(b).localeCompare(updateDate(a)));
+        if (entries.some((entry, i) => updates.children[i] !== entry)) updates.append(...entries);
 
         const currentTranslations = translations[langKey];
 
