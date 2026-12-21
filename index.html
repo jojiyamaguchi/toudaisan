@@ -402,6 +402,42 @@
         30px 0 25px 10px var(--honey-0); /* 右光 */
     }
 
+    /* タッチできる灯台さんの位置に重ねる、白い二拍の合図 */
+    .lighthouse-tap-cue{
+      position:absolute;
+      z-index:4;
+      top:0;
+      left:0;
+      width:clamp(58px, 9vw, 80px);
+      aspect-ratio:1;
+      translate:-50% -50%;
+      opacity:0;
+      border-radius:50%;
+      pointer-events:none;
+      background:radial-gradient(circle,
+        rgba(255,255,255,.59) 0%,
+        rgba(255,255,255,.47) 26%,
+        rgba(255,255,255,.28) 56%,
+        rgba(255,255,255,.09) 82%,
+        rgba(255,255,255,0) 100%);
+    }
+    .lighthouse-tap-cue.is-tapping{ animation:lighthouse-tap-tap 740ms ease-out both; }
+    @keyframes lighthouse-tap-tap{
+      0%   { opacity:0; scale:.72; }
+      14%  { opacity:.91; scale:.96; }
+      37%  { opacity:0; scale:1.16; }
+      44%  { opacity:0; scale:.70; }
+      57%  { opacity:1; scale:1; }
+      100% { opacity:0; scale:1.29; }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .lighthouse-tap-cue.is-tapping{ animation-name:lighthouse-tap-fade; }
+      @keyframes lighthouse-tap-fade{
+        0%, 100% { opacity:0; }
+        35%, 63% { opacity:.72; }
+      }
+    }
+
     /* 海面に現れる、図形でできた灯台さん */
     .sea-toudaisan{
       position:absolute;
@@ -634,6 +670,7 @@
           <rect class="sea-toudaisan__window" x="79" y="45" width="21" height="34" rx="2" />
         </g>
       </svg>
+      <span class="lighthouse-tap-cue" id="lighthouseTapCue" aria-hidden="true"></span>
     </div>
 
     <div class="sea" id="sea">
@@ -1125,15 +1162,50 @@
         };
 
         const figure = window.toudaisanFigure.root;
+        const litWindow = window.toudaisanFigure.window;
+        const cue = document.getElementById("lighthouseTapCue");
+        const cueStage = document.getElementById("sky");
+        let cueFrame = 0;
+
+        function trackLighthouse(now, until) {
+          if (now >= until || document.hidden) {
+            cue.classList.remove("is-tapping");
+            cueFrame = 0;
+            return;
+          }
+          const light = litWindow.getBoundingClientRect();
+          const stage = cueStage.getBoundingClientRect();
+          cue.style.left = (light.left + light.width / 2 - stage.left) + "px";
+          cue.style.top = (light.top + light.height / 2 - stage.top) + "px";
+          cueFrame = requestAnimationFrame(t => trackLighthouse(t, until));
+        }
+
+        function tapHint() {
+          if (!canEnterStaircase || document.hidden) return;
+          const r = litWindow.getBoundingClientRect();
+          if (!r.width || r.bottom < 0 || r.top >= window.innerHeight) return;
+          cancelAnimationFrame(cueFrame);
+          const now = performance.now();
+          trackLighthouse(now, now + 780);
+          cue.classList.add("is-tapping");
+        }
+
+        function enableStaircase() {
+          if (canEnterStaircase) return;
+          canEnterStaircase = true;
+          tapHint();
+          window.setInterval(tapHint, 30000);
+        }
+
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (reducedMotion) {
           figure.classList.add("is-arrived");
-          canEnterStaircase = true;
+          requestAnimationFrame(enableStaircase);
         } else {
           window.setTimeout(() => {
             figure.classList.add("is-peeking");
-            canEnterStaircase = true;
+            enableStaircase();
           }, 3000);
 
           window.setTimeout(() => {
