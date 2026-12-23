@@ -119,6 +119,17 @@
       navigation.appendChild(link);
     });
 
+    var privacy = document.createElement('a');
+    privacy.className = 'site-footer__link';
+    function syncPrivacyLanguage() {
+      var en = document.documentElement.lang.toLowerCase().split('-')[0] === 'en';
+      privacy.textContent = en ? 'Analytics & privacy' : 'アクセス解析について';
+      privacy.href = en ? '/privacy/?lang=en' : '/privacy/';
+    }
+    syncPrivacyLanguage();
+    new MutationObserver(syncPrivacyLanguage).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+    navigation.appendChild(privacy);
+
     footer.appendChild(navigation);
     document.body.appendChild(footer);
   }
