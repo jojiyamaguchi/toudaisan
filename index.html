@@ -69,7 +69,14 @@
       font-size:clamp(1.25rem, 3vw, 1.6rem);
       letter-spacing:.13em;
     }
-    .home-news__list{list-style:none;margin:12px 0 0;padding:0}
+    .home-news__list{
+      list-style:none;margin:12px 0 0;padding:0;
+      max-height:var(--news-visible-height, 8rem);
+      overflow-y:auto;scrollbar-gutter:stable;
+      scrollbar-width:thin;scrollbar-color:rgba(246,210,122,.42) transparent;
+      padding-inline-end:10px;
+    }
+    .home-news__list:focus-visible{outline:2px solid var(--honey-0);outline-offset:3px}
     .home-news__item{
       display:grid;
       grid-template-columns:max-content 1fr;
@@ -694,8 +701,13 @@
   <main class="home-news" id="news" aria-labelledby="news-heading">
     <div class="home-news__inner">
       <h2 id="news-heading">NEWS</h2>
-      <ul class="home-news__list">
+      <ul class="home-news__list" tabindex="0" aria-labelledby="news-heading">
         <!-- Keep announcements newest-first for readers without JavaScript. -->
+        <li class="home-news__item">
+          <time datetime="2026-12-25">2026.12.25</time>
+          <p lang="ja">「<a href="/game/">背の国散策</a>」大幅リニューアル！Gameメニューから遊べます。</p>
+          <p lang="en"><a href="/game/?lang=en">Explore the Backlands</a> has been revamped! Play it from the Game menu.</p>
+        </li>
         <li class="home-news__item">
           <time datetime="2026-12-22">2026.12.22</time>
           <p lang="ja">「<a href="/game/">背の国散策</a>」散策できるエリアが増え、住人が登場しました</p>
@@ -1137,6 +1149,20 @@
         const entries = Array.from(updates.children);
         entries.sort((a, b) => updateDate(b).localeCompare(updateDate(a)));
         if (entries.some((entry, i) => updates.children[i] !== entry)) updates.append(...entries);
+        // Size the viewport to the first two complete entries, even when
+        // the text wraps differently on a phone or in another language.
+        const visibleNews = Array.from(updates.children).slice(0, 2);
+        const fitNews = () => {
+          const height = visibleNews.reduce((sum, item) => sum + item.getBoundingClientRect().height, 0);
+          if (height > 0) updates.style.setProperty("--news-visible-height", height + "px");
+        };
+        fitNews();
+        if ("ResizeObserver" in window) {
+          const newsObserver = new ResizeObserver(fitNews);
+          visibleNews.forEach(item => newsObserver.observe(item));
+        }
+        window.addEventListener("resize", fitNews);
+        document.fonts?.ready.then(fitNews);
 
         const currentTranslations = translations[langKey];
 
