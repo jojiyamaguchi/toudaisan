@@ -29,7 +29,7 @@ ul {list-style:none;padding:0;margin:0;display:grid;gap:1rem}
 <h1>Game</h1>
 <nav id="games" aria-label="ゲームを選ぶ">
 <ul>
-<li><a class="card" href="https://senokuni.toudaisan.com/?entry=game"><strong id="walk">背の国散策</strong><span id="walk-description">灯台さんになって、タイリクガニの背中の町を歩く。</span></a></li>
+<li><a class="card" href="https://senokuni.toudaisan.com/?entry=game&lang=ja"><strong id="walk">背の国散策</strong><span id="walk-description">灯台さんになって、タイリクガニの背中の町を歩く。</span></a></li>
 <li><a class="card" href="https://jojiyamaguchi.github.io/JSRobotBattle/"><strong id="battle">ロボットバトル</strong><span>プログロボコン</span></a></li>
 </ul>
 </nav>
@@ -45,8 +45,9 @@ if (new URLSearchParams(location.search).get('lang') === 'en') {
   home.href = '/?lang=en';
   home.textContent = 'Mr Lighthouse and the Magic Sketchbook';
   document.getElementById('games').setAttribute('aria-label', 'Choose a game');
-  document.getElementById('walk').textContent = 'Explore the Backlands';
-  document.getElementById('walk-description').textContent = 'Play as Mr Lighthouse and explore a town on the back of a giant crab. The game is in Japanese.';
+  document.getElementById('walk').textContent = 'Explore the Crablands';
+  document.getElementById('walk').closest('a').href = 'https://senokuni.toudaisan.com/?entry=game&lang=en';
+  document.getElementById('walk-description').textContent = 'Play as Mr. Lighthouse and explore a town on the back of a giant crab.';
   document.getElementById('battle').textContent = 'Robot Battle';
 }
 </script>
